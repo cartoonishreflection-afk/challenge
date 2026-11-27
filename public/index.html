@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgriAI Challenge Arena — Human vs AI Interactive Competition</title>
+  
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="css/arena.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Top Navigation & Arena Header -->
+  <header class="arena-header">
+    <div class="brand-wrap" id="brandLogo">
+      <div class="brand-icon">⚔️</div>
+      <div class="brand-text">
+        <h1>AgriAI Challenge Arena</h1>
+        <p>One Problem. Two Minds. The Audience Decides.</p>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <button class="btn btn-secondary btn-icon" id="soundToggleBtn" title="Toggle Sound Effects">🔊</button>
+      <button class="btn btn-secondary btn-icon" id="voiceToggleBtn" title="Toggle Announcer Voice">🗣️</button>
+      <button class="btn btn-secondary" id="audienceQrBtn">📱 Audience Vote</button>
+      <button class="btn btn-secondary" id="navLeaderboardBtn">🏆 Hall of Fame</button>
+      <button class="btn btn-secondary btn-icon" id="navAdminBtn" title="Operator Console">⚙️</button>
+      <button class="btn btn-secondary btn-icon" id="fullscreenBtn" title="Toggle Fullscreen">⛶</button>
+    </div>
+  </header>
+
+  <!-- Live Reaction Stream (Floating emojis) -->
+  <div class="live-reaction-stream" id="liveReactionStream"></div>
+
+  <!-- Main Container -->
+  <main class="arena-container">
+
+    <!-- ==================================================================== -->
+    <!-- STEP 1: WELCOME SCREEN & PARTICIPANT START                           -->
+    <!-- ==================================================================== -->
+    <section class="view-step active" id="step1View">
+      <div class="welcome-hero">
+        <div class="hero-badge">⚡ Science Exhibition Live Stage • AgriAI Pro Ecosystem</div>
+        <h2 class="hero-title">Can Human Ingenuity Outsmart Autonomous Agronomic AI?</h2>
+        <div class="hero-tagline">One Problem. Two Minds. The Audience Decides.</div>
+        <p class="hero-subtitle">
+          Step into the arena! Solve critical real-world crises in agriculture, water resilience, soil health, and smart villages. Compete head-to-head with <strong>AgriAI Pro</strong> under intense time pressure and let the audience vote for the superior solution!
+        </p>
+
+        <div class="participant-box">
+          <div class="form-group">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <label class="form-label" for="participantNameInput">Challenger Display Name</label>
+              <button class="quick-guest-btn" id="guestQuickBtn" type="button">🎲 Random Guest Mode</button>
+            </div>
+            <input type="text" id="participantNameInput" class="input-text" placeholder="Enter your name or booth visitor ID..." maxlength="32">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Choose Challenger Avatar</label>
+            <div class="avatar-selector">
+              <div class="avatar-option selected" data-avatar="🧑‍🌾" title="Farmer">🧑‍🌾</div>
+              <div class="avatar-option" data-avatar="👩‍🔬" title="Agronomic Scientist">👩‍🔬</div>
+              <div class="avatar-option" data-avatar="👨‍💻" title="Ag-Tech Innovator">👨‍💻</div>
+              <div class="avatar-option" data-avatar="🚜" title="Mechanization Pioneer">🚜</div>
+              <div class="avatar-option" data-avatar="🌿" title="Permaculturist">🌿</div>
+              <div class="avatar-option" data-avatar="🧬" title="Bio-Geneticist">🧬</div>
+              <div class="avatar-option" data-avatar="⚡" title="Eco-Strategist">⚡</div>
+            </div>
+          </div>
+
+          <button class="btn btn-primary btn-large btn-pulse" id="startChallengeBtn" style="width: 100%; margin-top: 1rem;">
+            ⚔️ START ARENA CHALLENGE
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================== -->
+    <!-- STEP 2: RANDOM CHALLENGE SELECTION & ROULETTE SHUFFLE                -->
+    <!-- ==================================================================== -->
+    <section class="view-step" id="step2View">
+      <div class="selection-deck">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+          <h2 style="font-size: 1.6rem; font-weight: 800;">Step 2: Challenge Selection Matrix</h2>
+          <div style="display: flex; gap: 0.5rem; align-items: center;">
+            <select id="categoryFilterSelect" class="input-text" style="width: auto; padding: 0.5rem 1rem;">
+              <!-- Dynamic categories -->
+            </select>
+            <button class="btn btn-secondary" id="spinRouletteBtn">🎲 Re-Spin Matrix</button>
+          </div>
+        </div>
+
+        <!-- The Holographic Roulette Display -->
+        <div class="roulette-container" id="rouletteContainer">
+          <div class="roulette-display">
+            <div class="roulette-icon" id="rouletteIcon">🌾</div>
+            <div class="roulette-category" id="rouletteCategory">Smart Agriculture</div>
+            <div class="roulette-title" id="rouletteTitle">Initializing Agronomic Crisis Simulator...</div>
+          </div>
+        </div>
+
+        <!-- Selected Challenge Card Details -->
+        <div class="challenge-card" id="selectedChallengeDetails" style="display: none;">
+          <div class="challenge-header-meta">
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <span class="badge-tag badge-category" id="cardCategoryBadge">Smart Agriculture</span>
+              <span class="badge-tag badge-difficulty" id="cardDifficultyBadge">Intermediate</span>
+              <span class="badge-tag badge-id" id="cardIdBadge">SMART-AG-01</span>
+            </div>
+            <div style="color: var(--text-muted); font-size: 0.85rem;">
+              ⏱️ Timer Limit: <strong style="color: #fff;" id="cardTimerBadge">90 Seconds</strong>
+            </div>
+          </div>
+
+          <h3 class="challenge-title" id="cardTitle">Loading Challenge Title...</h3>
+
+          <div class="challenge-section-block">
+            <div class="section-label">📜 Real-World Context & Scenario</div>
+            <div class="section-text" id="cardScenario">...</div>
+          </div>
+
+          <div class="challenge-section-block">
+            <div class="section-label">⚠️ Core Bottleneck & Crisis</div>
+            <div class="section-text" style="color: #f87171;" id="cardCrisis">...</div>
+          </div>
+
+          <div class="challenge-section-block">
+            <div class="section-label">🔒 Field Constraints & Rules</div>
+            <ul class="constraints-list" id="cardConstraintsList"></ul>
+          </div>
+
+          <div class="challenge-section-block">
+            <div class="section-label">🎯 Key Agronomic Questions</div>
+            <ul class="questions-list" id="cardQuestionsList"></ul>
+          </div>
+
+          <div style="display: flex; gap: 1rem; margin-top: 2rem; justify-content: flex-end; flex-wrap: wrap;">
+            <button class="btn btn-secondary" id="reRollChallengeBtn">🔄 Shuffle Another Problem</button>
+            <button class="btn btn-primary btn-large btn-pulse" id="proceedToBattleBtn">
+              ⚔️ ENTER SOLUTION CONSOLE
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================== -->
+    <!-- STEP 3: HUMAN SOLUTION DRAFTING & RAPID COUNTDOWN TIMER              -->
+    <!-- ==================================================================== -->
+    <section class="view-step" id="step3View">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.5rem;">
+        <div>
+          <span class="badge-tag badge-category" id="battleParticipantBadge">🧑‍🌾 Challenger</span>
+          <h2 style="font-size: 1.5rem; font-weight: 800; margin-top: 0.25rem;" id="battleChallengeTitle">Challenge In Progress</h2>
+        </div>
+        <div style="font-size: 0.85rem; color: var(--text-muted);">
+          Competitor vs <strong>AgriAI Pro Core</strong>
+        </div>
+      </div>
+
+      <div class="battle-layout">
+        <!-- Left: Text Editor -->
+        <div class="editor-card">
+          <div class="editor-toolbar">
+            <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted);">
+              ✍️ PROPOSE YOUR STRATEGY & COUNTERMEASURES
+            </span>
+            <div style="display: flex; gap: 0.35rem;">
+              <span class="badge-tag" style="background: rgba(16, 185, 129, 0.15); color: var(--primary-light);" id="wordCountDisplay">0 words</span>
+              <span class="badge-tag" style="background: rgba(30, 41, 59, 0.5); color: var(--text-dim);" id="charCountDisplay">0 chars</span>
+            </div>
+          </div>
+
+          <!-- Quick Assist Insertion Chips -->
+          <div style="background: rgba(15, 23, 42, 0.7); padding: 0.5rem 0.85rem; display: flex; gap: 0.4rem; flex-wrap: wrap; border-left: 1px solid var(--border-color); border-right: 1px solid var(--border-color);">
+            <span style="font-size: 0.75rem; color: var(--text-dim); margin-right: 0.2rem; line-height: 24px;">Insert:</span>
+            <button class="keyword-pill prompt-chip" data-insert="1. Biological & Organic Countermeasures: ">+ Biological</button>
+            <button class="keyword-pill prompt-chip" data-insert="2. Low-Cost Decentralized Materials: ">+ Low-Cost Material</button>
+            <button class="keyword-pill prompt-chip" data-insert="3. Solar & Passive Gravity Mechanics: ">+ Gravity/Solar</button>
+            <button class="keyword-pill prompt-chip" data-insert="4. Community Scaling & Safe Adoption: ">+ Community Model</button>
+          </div>
+
+          <textarea id="humanSolutionInput" class="solution-textarea" placeholder="Type your strategic agronomic solution here...
+• Explain your core engineering or biological intervention
+• How do you meet the budget and environmental constraints?
+• What makes your approach practical for farmers or smart villagers?"></textarea>
+
+          <div class="editor-footer-metrics">
+            <div>
+              <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-dim); font-weight: 700;">Target Domain Concepts Detected:</div>
+              <div class="detected-keywords-wrap" id="detectedKeywordsWrap">
+                <!-- Dynamically populated keyword pills -->
+              </div>
+            </div>
+            <button class="btn btn-primary btn-large btn-pulse" id="submitHumanBtn">
+              🚀 SUBMIT FINAL SOLUTION
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Real-time Countdown Timer & Controls -->
+        <div>
+          <div class="timer-widget">
+            <div style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 700; margin-bottom: 0.5rem;">
+              COUNTDOWN CLOCK
+            </div>
+            
+            <div class="timer-svg-container">
+              <svg class="timer-svg" viewBox="0 0 160 160">
+                <circle class="timer-circle-bg" cx="80" cy="80" r="75"></circle>
+                <circle class="timer-circle-progress" id="timerCircleProgress" cx="80" cy="80" r="75"></circle>
+              </svg>
+              <div class="timer-digital" id="timerDigital">01:30</div>
+            </div>
+
+            <div class="timer-controls-row">
+              <button class="btn btn-secondary" id="pauseTimerBtn" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;">⏸️ Pause</button>
+              <button class="btn btn-secondary" id="addTimeBtn" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;">+30s</button>
+            </div>
+          </div>
+
+          <div class="glass-card" style="margin-top: 1rem; padding: 1.25rem;">
+            <div class="section-label">⚠️ Crisis Bottleneck</div>
+            <div style="font-size: 0.88rem; color: #fca5a5; line-height: 1.45;" id="battleCrisisSummary">
+              Loading scenario constraints...
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================== -->
+    <!-- STEP 5: ANONYMOUS BLIND AUDIENCE VOTING ("THE AUDIENCE DECIDES")     -->
+    <!-- ==================================================================== -->
+    <section class="view-step" id="step5View">
+      <div style="text-align: center; margin-bottom: 1.75rem;">
+        <span class="hero-badge">🗳️ Live Anonymous Audience Judging</span>
+        <h2 style="font-size: 2.2rem; font-weight: 900; margin-top: 0.25rem;">Solution Alpha vs Solution Beta</h2>
+        <div style="font-size: 1rem; color: var(--secondary); font-weight: 600;" id="votingChallengeTitle">
+          Challenge Title
+        </div>
+        <p style="font-size: 0.88rem; color: var(--text-muted); max-width: 680px; margin: 0.5rem auto 0 auto;">
+          One solution was engineered by the human challenger; the other was generated autonomously by AgriAI Pro. The identities are hidden. Cast your vote for the most effective, sustainable strategy!
+        </p>
+      </div>
+
+      <!-- Voting Split Meter -->
+      <div style="max-width: 800px; margin: 0 auto 2rem auto;">
+        <div class="vote-tally-meter">
+          <div class="vote-fill-alpha" id="voteFillAlpha" style="width: 50%;"></div>
+          <div class="vote-fill-beta" id="voteFillBeta" style="width: 50%;"></div>
+          <div class="vote-meter-label" id="voteMeterLabel">50% ALPHA vs 50% BETA (0 Votes)</div>
+        </div>
+      </div>
+
+      <!-- Side-by-Side Blind Cards -->
+      <div class="voting-arena-grid">
+        <!-- Solution Alpha Card -->
+        <div class="solution-card alpha-card">
+          <div class="solution-badge-header">
+            <div class="solution-identifier" style="color: #38bdf8;">
+              <span>🔷 SOLUTION ALPHA</span>
+            </div>
+            <span class="badge-tag" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8;" id="countAlpha">0 votes</span>
+          </div>
+          <div class="solution-content" id="solutionAlphaContent">Loading Solution Alpha...</div>
+          <div class="vote-action-bar">
+            <button class="btn btn-cyan btn-large" id="voteAlphaBtn" style="width: 100%;">
+              🗳️ VOTE FOR SOLUTION ALPHA
+            </button>
+          </div>
+        </div>
+
+        <!-- Solution Beta Card -->
+        <div class="solution-card beta-card">
+          <div class="solution-badge-header">
+            <div class="solution-identifier" style="color: #34d399;">
+              <span>🟢 SOLUTION BETA</span>
+            </div>
+            <span class="badge-tag" style="background: rgba(52, 211, 153, 0.15); color: #34d399;" id="countBeta">0 votes</span>
+          </div>
+          <div class="solution-content" id="solutionBetaContent">Loading Solution Beta...</div>
+          <div class="vote-action-bar">
+            <button class="btn btn-primary btn-large" id="voteBetaBtn" style="width: 100%;">
+              🗳️ VOTE FOR SOLUTION BETA
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Audience Reaction Floating Bar -->
+      <div class="glass-card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-top: 1.5rem;">
+        <div style="font-size: 0.88rem; color: var(--text-muted); font-weight: 600;">
+          Send Instant Audience Reactions:
+        </div>
+        <div style="display: flex; gap: 0.6rem;">
+          <button class="btn btn-secondary reaction-btn" data-emoji="👏">👏 Inspiring</button>
+          <button class="btn btn-secondary reaction-btn" data-emoji="🌱">🌱 Sustainable</button>
+          <button class="btn btn-secondary reaction-btn" data-emoji="💡">💡 Innovative</button>
+          <button class="btn btn-secondary reaction-btn" data-emoji="⚡">⚡ Practical</button>
+          <button class="btn btn-secondary reaction-btn" data-emoji="🏆">🏆 Champion</button>
+        </div>
+        <button class="btn btn-amber btn-large btn-pulse" id="triggerRevealBtn">
+          🎭 UNMASK & REVEAL RESULTS
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================================================================== -->
+    <!-- STEP 6: THE DRAMATIC REVEAL & OUTCOME                                -->
+    <!-- ==================================================================== -->
+    <section class="view-step" id="step6View">
+      <!-- Winner Banner -->
+      <div class="reveal-banner">
+        <div class="winner-crown" id="revealWinnerCrown">🏆</div>
+        <h2 class="winner-title" id="revealWinnerTitle">HUMAN TRIUMPH!</h2>
+        <p style="font-size: 1.1rem; color: #cbd5e1; max-width: 780px; margin: 0 auto 1.25rem auto; line-height: 1.6;" id="revealWinnerBody">
+          Loading audience verdict...
+        </p>
+
+        <!-- Unmasked Authorship Pills -->
+        <div style="display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; margin-top: 1rem;">
+          <div>
+            <div style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.25rem;">Solution Alpha was:</div>
+            <div id="revealBadgeAlpha" class="badge-tag badge-category">🧑‍🌾 Human Challenger</div>
+          </div>
+          <div>
+            <div style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.25rem;">Solution Beta was:</div>
+            <div id="revealBadgeBeta" class="badge-tag badge-difficulty">🤖 AgriAI Pro Core</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Agronomic Referee Commentary & Radar Scoring -->
+      <div class="debrief-grid">
+        <!-- Human Strengths Card -->
+        <div class="glass-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <div class="section-label" style="font-size: 0.95rem;">🧑‍🌾 Challenger Strategic Highlights</div>
+            <span class="badge-tag" style="background: rgba(16, 185, 129, 0.2); color: var(--primary-light); font-size: 1rem; font-family: monospace;" id="humanScoreOverall">92%</span>
+          </div>
+          
+          <ul class="questions-list" id="revealHumanStrengthsList" style="margin-bottom: 1.5rem;">
+            <!-- Strengths list -->
+          </ul>
+
+          <div class="section-label">Dimensional Performance Radar</div>
+          
+          <div class="dimension-bar-wrap">
+            <div class="dim-label-row">
+              <span>Technical Feasibility</span>
+              <span id="valHumanFeasibility">90%</span>
+            </div>
+            <div class="dim-bar-track">
+              <div class="dim-bar-human" id="barHumanFeasibility" style="width: 90%;"></div>
+            </div>
+          </div>
+
+          <div class="dimension-bar-wrap">
+            <div class="dim-label-row">
+              <span>Innovation & Originality</span>
+              <span id="valHumanInnovation">92%</span>
+            </div>
+            <div class="dim-bar-track">
+              <div class="dim-bar-human" id="barHumanInnovation" style="width: 92%;"></div>
+            </div>
+          </div>
+
+          <div class="dimension-bar-wrap">
+            <div class="dim-label-row">
+              <span>Ecological Sustainability</span>
+              <span id="valHumanEco">95%</span>
+            </div>
+            <div class="dim-bar-track">
+              <div class="dim-bar-human" id="barHumanEco" style="width: 95%;"></div>
+            </div>
+          </div>
+
+          <div class="dimension-bar-wrap">
+            <div class="dim-label-row">
+              <span>Cost & Resource Efficiency</span>
+              <span id="valHumanCost">88%</span>
+            </div>
+            <div class="dim-bar-track">
+              <div class="dim-bar-human" id="barHumanCost" style="width: 88%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AgriAI Pro Blueprint Card -->
+        <div class="glass-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <div class="section-label" style="font-size: 0.95rem; color: var(--secondary);">🤖 AgriAI Pro Agronomic Systems Analysis</div>
+            <span class="badge-tag" style="background: rgba(6, 182, 212, 0.2); color: var(--secondary); font-size: 1rem; font-family: monospace;" id="aiScoreOverall">95%</span>
+          </div>
+
+          <div class="challenge-section-block">
+            <div class="section-label">🌐 Human-AI Collaborative Synergy</div>
+            <div class="section-text" id="revealSynergyText" style="font-size: 0.92rem; line-height: 1.55;">
+              Loading collaborative synthesis...
+            </div>
+          </div>
+
+          <div class="section-label" style="margin-top: 1.25rem;">AgriAI Pro Dimension Benchmark</div>
+
+          <div class="dimension-bar-wrap">
+            <div class="dim-label-row">
+              <span>Technical Feasibility</span>
+              <span id="valAiFeasibility">94%</span>
+            </div>
+            <div class="dim-bar-track">
+              <div class="dim-bar-ai" id="barAiFeasibility" style="width: 94%;"></div>
+            </div>
+          </div>
+
+          <div class="dimension-bar-wrap">
+            <div class="dim-label-row">
+              <span>Innovation & Originality</span>
+              <span id="valAiInnovation">96%</span>
+            </div>
+            <div class="dim-bar-track">
+              <div class="dim-bar-ai" id="barAiInnovation" style="width: 96%;"></div>
+            </div>
+          </div>
+
+          <div class="dimension-bar-wrap">
+            <div class="dim-label-row">
+              <span>Ecological Sustainability</span>
+              <span id="valAiEco">98%</span>
+            </div>
+            <div class="dim-bar-track">
+              <div class="dim-bar-ai" id="barAiEco" style="width: 98%;"></div>
+            </div>
+          </div>
+
+          <div class="dimension-bar-wrap">
+            <div class="dim-label-row">
+              <span>Cost & Resource Efficiency</span>
+              <span id="valAiCost">92%</span>
+            </div>
+            <div class="dim-bar-track">
+              <div class="dim-bar-ai" id="barAiCost" style="width: 92%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions Bar -->
+      <div style="display: flex; gap: 1rem; margin-top: 2rem; justify-content: center; flex-wrap: wrap;">
+        <button class="btn btn-primary btn-large" id="viewCertBtn">
+          📜 View Official Exhibition Certificate
+        </button>
+        <button class="btn btn-secondary btn-large" id="downloadCertBtn">
+          💾 Download PNG Certificate
+        </button>
+        <button class="btn btn-cyan btn-large" id="playAgainBtn">
+          🔄 Play Next Arena Challenge
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================================================================== -->
+    <!-- STEP 7: EXHIBITION HALL OF FAME & LEADERBOARD                        -->
+    <!-- ==================================================================== -->
+    <section class="view-step" id="step7View">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <h2 style="font-size: 2rem; font-weight: 800;">🏆 Arena Hall of Fame & Analytics</h2>
+          <p style="color: var(--text-muted); font-size: 0.9rem;">Official record of Human vs AgriAI Pro exhibition battles.</p>
+        </div>
+        <button class="btn btn-primary" onclick="window.arena.setStep(1)">
+          ⚔️ Launch New Challenge
+        </button>
+      </div>
+
+      <div class="stats-bar-grid">
+        <div class="stat-metric-card">
+          <div class="stat-value" id="statTotalMatches">0</div>
+          <div class="stat-label">Total Battles</div>
+        </div>
+        <div class="stat-metric-card">
+          <div class="stat-value" style="color: #34d399;" id="statHumanWins">0</div>
+          <div class="stat-label">Human Victories</div>
+        </div>
+        <div class="stat-metric-card">
+          <div class="stat-value" style="color: #06b6d4;" id="statAiWins">0</div>
+          <div class="stat-label">AgriAI Pro Victories</div>
+        </div>
+        <div class="stat-metric-card">
+          <div class="stat-value" style="color: #f59e0b;" id="statWinRate">0%</div>
+          <div class="stat-label">Human Win Rate</div>
+        </div>
+      </div>
+
+      <div class="glass-card" style="margin-bottom: 2rem;">
+        <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem; color: #f59e0b;">
+          🌟 Top Human Contenders Who Outsmarted AgriAI Pro
+        </h3>
+        <div class="table-responsive">
+          <table class="arena-table">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Challenger</th>
+                <th>Category</th>
+                <th>Problem Solved</th>
+                <th>Audience Votes</th>
+                <th>Agronomic Score</th>
+              </tr>
+            </thead>
+            <tbody id="hallOfFameTableBody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem;">
+          📜 Recent Match History Log
+        </h3>
+        <div class="table-responsive">
+          <table class="arena-table">
+            <thead>
+              <tr>
+                <th>Match ID</th>
+                <th>Participant</th>
+                <th>Category</th>
+                <th>Outcome</th>
+                <th>Scores (Human / AI)</th>
+              </tr>
+            </thead>
+            <tbody id="recentMatchesTableBody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================================================================== -->
+  <!-- MODALS & OVERLAYS                                                    -->
+  <!-- ==================================================================== -->
+
+  <!-- Audience QR Code Modal for Mobile Phone Voting -->
+  <div class="modal-overlay" id="audienceQrModal">
+    <div class="modal-window" style="text-align: center;">
+      <button class="modal-close" id="closeQrModal">&times;</button>
+      <h3 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 0.5rem; color: var(--secondary);">
+        📱 Audience Mobile Voting
+      </h3>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">
+        Scan this QR code with any smartphone camera on the local exhibition Wi-Fi to cast live anonymous votes!
+      </p>
+
+      <div style="background: #fff; padding: 1rem; border-radius: var(--radius-md); display: inline-block; box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);">
+        <img id="audienceQrImage" src="" alt="Audience QR Code" width="220" height="220">
+      </div>
+
+      <div style="margin-top: 1.25rem;">
+        <div style="font-size: 0.8rem; color: var(--text-dim); margin-bottom: 0.25rem;">Or open in browser:</div>
+        <a id="audienceUrlDisplay" href="#" target="_blank" style="color: var(--primary-light); font-weight: bold; font-family: monospace; font-size: 1.1rem; text-decoration: underline;">
+          http://.../audience.html
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Certificate Modal -->
+  <div class="modal-overlay" id="certificateModal">
+    <div class="modal-window" style="max-width: 900px; text-align: center;">
+      <button class="modal-close" id="closeCertModal">&times;</button>
+      <h3 style="font-size: 1.4rem; font-weight: 800; margin-bottom: 1rem;">
+        📜 Official Exhibition Certificate Preview
+      </h3>
+      <div style="border: 2px solid var(--border-color); border-radius: var(--radius-sm); overflow: hidden; margin-bottom: 1.5rem;">
+        <img id="certificateImagePreview" src="" alt="Certificate Preview" style="width: 100%; display: block;">
+      </div>
+      <button class="btn btn-primary btn-large" onclick="window.arena.matchData && window.CertificateEngine.downloadCertificate(window.arena.matchData)">
+        💾 Download High-Resolution PNG
+      </button>
+    </div>
+  </div>
+
+  <!-- Admin / Exhibition Operator Drawer -->
+  <div class="modal-overlay" id="adminModal">
+    <div class="modal-window">
+      <button class="modal-close" id="closeAdminModal">&times;</button>
+      <h3 style="font-size: 1.4rem; font-weight: 800; margin-bottom: 0.5rem; color: var(--accent-amber);">
+        ⚙️ Exhibition Operator Console
+      </h3>
+      <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1.25rem;">
+        Manage booth settings, manual challenge selection, and exhibition demonstration modes.
+      </p>
+
+      <div style="display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem;">
+        <div>
+          <label class="form-label">Manual Challenge Selection</label>
+          <div id="adminChallengeList" style="max-height: 220px; overflow-y: auto; background: rgba(9, 13, 20, 0.8); border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
+            <!-- Admin challenges list -->
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 0.75rem;">
+          <button class="btn btn-secondary" id="adminSimulateVotesBtn" style="flex: 1;">
+            🗳️ Simulate Demo Votes (+10)
+          </button>
+          <button class="btn btn-secondary" id="adminResetArenaBtn" style="flex: 1; color: var(--accent-red); border-color: rgba(239, 68, 68, 0.4);">
+            🔄 Reset Arena State
+          </button>
+        </div>
+
+        <div style="font-size: 0.8rem; color: var(--text-dim); line-height: 1.4;">
+          <strong>Quick Links:</strong><br>
+          • <a href="/projector.html" target="_blank" style="color: var(--secondary);">Stage Projector View (/projector.html)</a><br>
+          • <a href="/audience.html" target="_blank" style="color: var(--secondary);">Mobile Audience Voting (/audience.html)</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Processing / AI Inference Telemetry Overlay -->
+  <div class="modal-overlay" id="processingOverlay">
+    <div class="modal-window" style="max-width: 440px; text-align: center;">
+      <div style="font-size: 3rem; margin-bottom: 1rem; animation: pulseGlow 1.5s infinite;">🤖</div>
+      <h3 style="font-size: 1.35rem; font-weight: 800; margin-bottom: 0.5rem;">
+        AgriAI Pro Processing Solution...
+      </h3>
+      <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1.25rem;">
+        Autonomous Agronomic Neural Engine running bio-inferences & blinding solutions for audience evaluation...
+      </p>
+      <div style="height: 6px; background: rgba(30, 41, 59, 0.8); border-radius: var(--radius-full); overflow: hidden;">
+        <div style="height: 100%; background: linear-gradient(90deg, var(--secondary), var(--primary)); width: 75%; animation: timerPulse 1s infinite alternate;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Arena Footer -->
+  <footer class="arena-footer">
+    <div class="footer-credits">
+      <strong>AgriAI Challenge Arena v1.0</strong> • Science Exhibition Companion Platform • Powered by <strong>AgriAI Pro</strong>
+    </div>
+    <div class="footer-badges">
+      <span class="badge-tag badge-category">Autonomous Agronomic OS</span>
+      <span class="badge-tag badge-difficulty">Zero-Downtime Engine</span>
+    </div>
+  </footer>
+
+  <!-- Core Scripts -->
+  <script src="js/audio-sfx.js"></script>
+  <script src="js/certificate.js"></script>
+  <script src="js/arena-app.js"></script>
+</body>
+</html>

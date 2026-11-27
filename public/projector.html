@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgriAI Challenge Arena — Stage Projector View</title>
+  
+  <link rel="stylesheet" href="css/arena.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+
+  <style>
+    body {
+      background: #04070c;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    .projector-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .stage-title {
+      font-size: 2.6rem;
+      font-weight: 900;
+      background: linear-gradient(90deg, #fff, #34d399, #06b6d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .stage-card {
+      background: rgba(13, 21, 33, 0.95);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    .stage-card.alpha {
+      border-color: #0284c7;
+      box-shadow: 0 0 30px rgba(2, 132, 199, 0.25);
+    }
+    .stage-card.beta {
+      border-color: #059669;
+      box-shadow: 0 0 30px rgba(5, 150, 105, 0.25);
+    }
+    .stage-solution-text {
+      font-size: 1.35rem;
+      line-height: 1.7;
+      color: #f1f5f9;
+      white-space: pre-wrap;
+      flex: 1;
+    }
+    .stage-solution-text strong {
+      color: var(--primary-light);
+    }
+    .giant-meter {
+      height: 48px;
+      background: rgba(9, 13, 20, 0.9);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      display: flex;
+      position: relative;
+      margin: 1.5rem 0;
+      border: 1px solid var(--border-color);
+    }
+    .giant-meter-label {
+      position: absolute;
+      width: 100%;
+      line-height: 48px;
+      text-align: center;
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+      font-family: var(--font-mono);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Stage Header -->
+  <header class="projector-header">
+    <div>
+      <h1 class="stage-title">AgriAI Challenge Arena</h1>
+      <div style="font-size: 1.15rem; color: var(--secondary); font-weight: 700;">
+        One Problem. Two Minds. The Audience Decides.
+      </div>
+    </div>
+    <div style="text-align: right;">
+      <span class="badge-tag badge-category" style="font-size: 1.1rem; padding: 0.5rem 1.25rem;" id="projCategoryBadge">
+        Smart Agriculture
+      </span>
+      <div style="color: var(--text-muted); font-size: 0.95rem; margin-top: 0.4rem;" id="projChallengerBadge">
+        Challenger: 🧑‍🌾 Dr. Ananya
+      </div>
+    </div>
+  </header>
+
+  <!-- Live Floating Emojis -->
+  <div class="live-reaction-stream" id="projReactionStream"></div>
+
+  <!-- Stage Main Body (Switched via state) -->
+  <main style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
+
+    <!-- STATE 1: BATTLE DRAFTING / TIMER -->
+    <div id="projDraftingView" style="display: none; text-align: center;">
+      <div class="hero-badge" style="font-size: 1.2rem; padding: 0.5rem 1.5rem;">
+        ⚡ RAPID AGRONOMIC PROBLEM SOLVING IN PROGRESS
+      </div>
+      <h2 style="font-size: 3.2rem; font-weight: 900; color: #fff; margin: 1rem 0;" id="projChallengeTitle">
+        Challenge Title Loading...
+      </h2>
+      <p style="font-size: 1.5rem; color: #cbd5e1; max-width: 950px; margin: 0 auto 2.5rem auto; line-height: 1.6;" id="projScenarioText">
+        Scenario text...
+      </p>
+
+      <div style="font-size: 5rem; font-family: monospace; font-weight: 900; color: #34d399; text-shadow: 0 0 30px rgba(52, 211, 153, 0.6);" id="projDigitalTimer">
+        ⚔️ BATTLE CONSOLE ACTIVE
+      </div>
+      <div style="font-size: 1.1rem; color: var(--text-dim); margin-top: 1rem;">
+        Audience members, get your mobile phones ready to judge the solutions!
+      </div>
+    </div>
+
+    <!-- STATE 2: ANONYMOUS BLIND VOTING -->
+    <div id="projVotingView" style="display: none; flex: 1; display: flex; flex-direction: column;">
+      <div style="text-align: center; margin-bottom: 0.75rem;">
+        <h2 style="font-size: 2.4rem; font-weight: 900; color: #fff;">
+          🗳️ AUDIENCE JUDGING: SOLUTION ALPHA VS BETA
+        </h2>
+        <div style="font-size: 1.2rem; color: var(--secondary); font-weight: 700;" id="projVotingChallengeTitle">
+          ...
+        </div>
+      </div>
+
+      <!-- Giant Vote Meter -->
+      <div class="giant-meter">
+        <div class="vote-fill-alpha" id="projFillAlpha" style="width: 50%;"></div>
+        <div class="vote-fill-beta" id="projFillBeta" style="width: 50%;"></div>
+        <div class="giant-meter-label" id="projMeterLabel">50% ALPHA vs 50% BETA</div>
+      </div>
+
+      <!-- Side-by-Side Cards -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; flex: 1;">
+        <div class="stage-card alpha">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+            <span style="font-size: 1.8rem; font-weight: 900; color: #38bdf8;">🔷 SOLUTION ALPHA</span>
+            <span class="badge-tag" style="font-size: 1.1rem; background: rgba(56, 189, 248, 0.2); color: #38bdf8;" id="projCountAlpha">0 Votes</span>
+          </div>
+          <div class="stage-solution-text" id="projAlphaText">...</div>
+        </div>
+
+        <div class="stage-card beta">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+            <span style="font-size: 1.8rem; font-weight: 900; color: #34d399;">🟢 SOLUTION BETA</span>
+            <span class="badge-tag" style="font-size: 1.1rem; background: rgba(52, 211, 153, 0.2); color: #34d399;" id="projCountBeta">0 Votes</span>
+          </div>
+          <div class="stage-solution-text" id="projBetaText">...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATE 3: BIG DRAMATIC REVEAL -->
+    <div id="projRevealView" style="display: none; text-align: center;">
+      <div class="reveal-banner" style="padding: 3.5rem 2rem;">
+        <div style="font-size: 6rem; margin-bottom: 1rem;" id="projWinnerIcon">🏆</div>
+        <h2 style="font-size: 4rem; font-weight: 900; margin-bottom: 1rem;" id="projWinnerTitle">
+          HUMAN TRIUMPH!
+        </h2>
+        <p style="font-size: 1.6rem; color: #e2e8f0; max-width: 1000px; margin: 0 auto 2rem auto; line-height: 1.6;" id="projWinnerBody">
+          Loading outcome...
+        </p>
+
+        <div style="display: flex; justify-content: center; gap: 3rem; margin-top: 2rem;">
+          <div style="background: rgba(9, 13, 20, 0.85); padding: 1.5rem 2.5rem; border-radius: var(--radius-md); border: 2px solid #0284c7;">
+            <div style="font-size: 1.1rem; color: #38bdf8; font-weight: 700; margin-bottom: 0.5rem;">SOLUTION ALPHA WAS:</div>
+            <div style="font-size: 1.8rem; font-weight: 900; color: #fff;" id="projUnmaskedAlpha">🧑‍🌾 Challenger</div>
+          </div>
+          <div style="background: rgba(9, 13, 20, 0.85); padding: 1.5rem 2.5rem; border-radius: var(--radius-md); border: 2px solid #059669;">
+            <div style="font-size: 1.1rem; color: #34d399; font-weight: 700; margin-bottom: 0.5rem;">SOLUTION BETA WAS:</div>
+            <div style="font-size: 1.8rem; font-weight: 900; color: #fff;" id="projUnmaskedBeta">🤖 AgriAI Pro</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Projector Stage Footer -->
+  <footer style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 1rem; color: var(--text-muted); font-size: 1rem;">
+    <div>Powered by <strong>AgriAI Pro</strong> • Autonomous Agronomic OS & Smart Village Intelligence</div>
+    <div id="projAudienceUrlPill" style="font-family: monospace; color: var(--primary-light); font-weight: bold; font-size: 1.15rem;">
+      Scan QR code or visit: http://.../audience.html
+    </div>
+  </footer>
+
+  <script>
+    // Projector Polling Client
+    class ProjectorClient {
+      constructor() {
+        this.seenReactions = new Set();
+      }
+
+      init() {
+        this.poll();
+        setInterval(() => this.poll(), 1500);
+      }
+
+      async poll() {
+        try {
+          const res = await fetch('/api/arena/live-state').then(r => r.json());
+          this.render(res);
+        } catch (e) {
+          console.warn("Projector poll failed:", e);
+        }
+      }
+
+      render(state) {
+        if (!state.active) {
+          this.show('projDraftingView');
+          document.getElementById('projChallengeTitle').textContent = "Waiting for Next Arena Contender...";
+          document.getElementById('projScenarioText').textContent = "Step up to the console and test your knowledge against AgriAI Pro!";
+          return;
+        }
+
+        document.getElementById('projCategoryBadge').textContent = state.challenge ? `${state.challenge.category_icon || ''} ${state.challenge.category}` : '';
+        document.getElementById('projChallengerBadge').textContent = `Challenger: ${state.avatar || '🧑‍🌾'} ${state.participant_name}`;
+
+        if (state.status === 'in_progress') {
+          this.show('projDraftingView');
+          document.getElementById('projChallengeTitle').textContent = state.challenge.title;
+          document.getElementById('projScenarioText').textContent = state.challenge.scenario;
+        } else if (state.status === 'voting') {
+          this.show('projVotingView');
+          document.getElementById('projVotingChallengeTitle').textContent = state.challenge.title;
+          document.getElementById('projAlphaText').innerHTML = this.format(state.solution_alpha);
+          document.getElementById('projBetaText').innerHTML = this.format(state.solution_beta);
+
+          const total = state.votes.alpha + state.votes.beta;
+          const pctA = state.percentages.alpha;
+          const pctB = state.percentages.beta;
+
+          document.getElementById('projFillAlpha').style.width = `${pctA}%`;
+          document.getElementById('projFillBeta').style.width = `${pctB}%`;
+          document.getElementById('projMeterLabel').textContent = `${pctA}% ALPHA vs ${pctB}% BETA (${total} Total Audience Votes)`;
+          document.getElementById('projCountAlpha').textContent = `${state.votes.alpha} Votes`;
+          document.getElementById('projCountBeta').textContent = `${state.votes.beta} Votes`;
+
+          // Handle reactions
+          (state.recent_reactions || []).forEach(rx => {
+            if (!this.seenReactions.has(rx.id)) {
+              this.seenReactions.add(rx.id);
+              this.spawnEmoji(rx.emoji);
+            }
+          });
+        } else if (state.status === 'revealed') {
+          this.show('projRevealView');
+          const winner = state.winner;
+          const debrief = state.debrief || {};
+
+          const icon = document.getElementById('projWinnerIcon');
+          const title = document.getElementById('projWinnerTitle');
+          const body = document.getElementById('projWinnerBody');
+
+          if (winner === 'human') {
+            icon.textContent = '🏆';
+            title.textContent = `HUMAN TRIUMPH: ${state.participant_name.toUpperCase()} WINS!`;
+            title.style.color = '#34d399';
+          } else if (winner === 'ai') {
+            icon.textContent = '🤖';
+            title.textContent = 'AGRIAI PRO TAKES THE ARENA CROWN!';
+            title.style.color = '#06b6d4';
+          } else {
+            icon.textContent = '🤝';
+            title.textContent = 'A REMARKABLE DEAD-HEAT TIE!';
+            title.style.color = '#f59e0b';
+          }
+
+          body.textContent = debrief.verdict_body || '';
+
+          const mapping = state.blind_mapping || { alpha: 'human', beta: 'ai' };
+          document.getElementById('projUnmaskedAlpha').textContent = mapping.alpha === 'human' ? `🧑‍🌾 ${state.participant_name} (Human)` : '🤖 AgriAI Pro (AI Core)';
+          document.getElementById('projUnmaskedBeta').textContent = mapping.beta === 'human' ? `🧑‍🌾 ${state.participant_name} (Human)` : '🤖 AgriAI Pro (AI Core)';
+        }
+      }
+
+      show(id) {
+        ['projDraftingView', 'projVotingView', 'projRevealView'].forEach(v => {
+          const el = document.getElementById(v);
+          if (el) el.style.display = (v === id) ? 'block' : 'none';
+        });
+      }
+
+      spawnEmoji(emoji) {
+        const stream = document.getElementById('projReactionStream');
+        if (!stream) return;
+        const div = document.createElement('div');
+        div.className = 'floating-emoji';
+        div.style.fontSize = '3.5rem';
+        div.style.left = `${Math.random() * 120 - 60}px`;
+        div.textContent = emoji;
+        stream.appendChild(div);
+        setTimeout(() => div.remove(), 3500);
+      }
+
+      format(t) {
+        if (!t) return '';
+        return t.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/(\r\n|\n)/g, '<br>');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      new ProjectorClient().init();
+      // Fetch network info for audience link
+      fetch('/api/network-info').then(r => r.json()).then(net => {
+        const pill = document.getElementById('projAudienceUrlPill');
+        if (pill && net.audience_url) {
+          pill.textContent = `Audience Vote: ${net.audience_url}`;
+        }
+      }).catch(() => {});
+    });
+  </script>
+</body>
+</html>

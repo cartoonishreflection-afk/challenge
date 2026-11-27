@@ -1,0 +1,59 @@
+[
+  {
+    "match_id": "ARENA-01205-F627",
+    "participant_name": "Sarah Chen (Innovator)",
+    "avatar": "👩‍🔬",
+    "challenge_id": "SMART-AG-02",
+    "challenge_title": "Hyper-Localized Frost Prediction & Micro-Climate Shielding",
+    "category": "Smart Agriculture",
+    "winner": "human",
+    "votes_human": 2,
+    "votes_ai": 1,
+    "timestamp": 1795801205.544645,
+    "human_score": 63,
+    "ai_score": 95,
+    "hall_of_fame": true
+  },
+  {
+    "match_id": "ARENA-EXHIBIT-01",
+    "participant_name": "Dr. Ananya Rao",
+    "challenge_id": "SMART-AG-01",
+    "challenge_title": "Autonomous Drone Pest Defense on a Zero-Budget Smallholding",
+    "category": "Smart Agriculture",
+    "winner": "human",
+    "votes_human": 42,
+    "votes_ai": 38,
+    "timestamp": 1795793528.4512935,
+    "human_score": 92,
+    "ai_score": 90,
+    "hall_of_fame": true
+  },
+  {
+    "match_id": "ARENA-EXHIBIT-02",
+    "participant_name": "Kiran Patel (Student)",
+    "challenge_id": "WATER-01",
+    "challenge_title": "Autonomous Gravity-Fed Micro-Drip Irrigation with Zero Electronics",
+    "category": "Water Management",
+    "winner": "human",
+    "votes_human": 55,
+    "votes_ai": 41,
+    "timestamp": 1795797128.4512997,
+    "human_score": 94,
+    "ai_score": 88,
+    "hall_of_fame": true
+  },
+  {
+    "match_id": "ARENA-EXHIBIT-03",
+    "participant_name": "Guest Challenger #18",
+    "challenge_id": "HYDRO-01",
+    "challenge_title": "Low-Tech Kratky Hydroponic Tower with Waste-Stream Nutrient Brew",
+    "category": "Hydroponics",
+    "winner": "ai",
+    "votes_human": 31,
+    "votes_ai": 49,
+    "timestamp": 1795798928.4513018,
+    "human_score": 84,
+    "ai_score": 96,
+    "hall_of_fame": false
+  }
+]

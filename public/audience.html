@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Audience Voting — AgriAI Challenge Arena</title>
+  
+  <link rel="stylesheet" href="css/arena.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+  
+  <style>
+    body {
+      padding-bottom: 2rem;
+    }
+    .mob-header {
+      background: rgba(9, 13, 20, 0.95);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0.85rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .mob-badge {
+      font-size: 0.72rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-color);
+    }
+    .mob-container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+    .mob-card {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .mob-reaction-bar {
+      display: flex;
+      justify-content: space-around;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+    .mob-reaction-btn {
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 0.8rem;
+      font-size: 1.35rem;
+      cursor: pointer;
+      flex: 1;
+      text-align: center;
+    }
+    .mob-reaction-btn:active {
+      transform: scale(0.92);
+      background: rgba(16, 185, 129, 0.3);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="mob-header">
+    <div style="display: flex; align-items: center; gap: 0.5rem;">
+      <span style="font-size: 1.2rem;">⚔️</span>
+      <div>
+        <strong style="font-size: 0.95rem; display: block; color: #fff;">AgriAI Audience Arena</strong>
+        <span style="font-size: 0.68rem; color: var(--text-muted);">Anonymous Exhibition Voting</span>
+      </div>
+    </div>
+    <div class="mob-badge" id="connectionStatusPill">🟢 Connected</div>
+  </header>
+
+  <main class="mob-container">
+
+    <!-- Active Match Overview -->
+    <div class="mob-card" style="border-color: rgba(16, 185, 129, 0.4);">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+        <span class="badge-tag badge-category" id="mobCategoryBadge">Smart Agriculture</span>
+        <span style="font-size: 0.8rem; color: var(--text-muted);" id="mobParticipantBadge">🧑‍🌾 Challenger</span>
+      </div>
+      <h3 style="font-size: 1.15rem; font-weight: 800; color: #fff;" id="mobChallengeTitle">
+        Loading Arena Match...
+      </h3>
+    </div>
+
+    <!-- VIEW 1: WAITING FOR MATCH -->
+    <div id="waitingView" style="display: none; text-align: center; padding: 2.5rem 1rem;">
+      <div style="font-size: 3rem; margin-bottom: 1rem;">⏳</div>
+      <h3 style="font-size: 1.2rem; font-weight: 700; color: #fff;">Arena in Standby</h3>
+      <p style="font-size: 0.88rem; color: var(--text-muted); margin-top: 0.5rem;" id="waitingSubtext">
+        Waiting for the arena host to initiate a challenge...
+      </p>
+    </div>
+
+    <!-- VIEW 2: DRAFTING IN PROGRESS -->
+    <div id="draftingView" style="display: none; text-align: center; padding: 2.5rem 1rem;">
+      <div style="font-size: 3rem; margin-bottom: 1rem; animation: pulseGlow 2s infinite;">✍️</div>
+      <h3 style="font-size: 1.25rem; font-weight: 700; color: #38bdf8;">Problem Solving In Progress</h3>
+      <p style="font-size: 0.88rem; color: #cbd5e1; margin-top: 0.5rem;" id="draftingStatusMsg">
+        The challenger is drafting their solution under rapid countdown timer. Voting will open momentarily!
+      </p>
+    </div>
+
+    <!-- VIEW 3: LIVE VOTING ARENA -->
+    <div id="votingView" style="display: none;">
+      <!-- Voting meter -->
+      <div class="vote-tally-meter" style="margin-bottom: 1rem;">
+        <div class="vote-fill-alpha" id="mobVoteFillAlpha" style="width: 50%;"></div>
+        <div class="vote-fill-beta" id="mobVoteFillBeta" style="width: 50%;"></div>
+        <div class="vote-meter-label" id="mobVoteMeterLabel">50% ALPHA vs 50% BETA</div>
+      </div>
+
+      <div id="voteConfirmationMsg" style="display: none; background: rgba(16, 185, 129, 0.2); border: 1px solid var(--primary); padding: 0.75rem; border-radius: var(--radius-sm); text-align: center; margin-bottom: 1rem; color: var(--primary-light); font-weight: 600; font-size: 0.88rem;">
+        ✓ Your anonymous ballot has been recorded!
+      </div>
+
+      <!-- Solution Alpha Card -->
+      <div class="mob-card" style="border-color: rgba(6, 182, 212, 0.5);">
+        <div style="font-size: 1rem; font-weight: 800; color: #38bdf8; margin-bottom: 0.5rem;">
+          🔷 SOLUTION ALPHA
+        </div>
+        <div id="mobAlphaText" style="font-size: 0.9rem; line-height: 1.55; color: #e2e8f0; margin-bottom: 1rem;">
+          Loading Alpha solution...
+        </div>
+        <button class="btn btn-cyan btn-large" id="audienceVoteAlphaBtn" style="width: 100%;">
+          🗳️ VOTE SOLUTION ALPHA
+        </button>
+      </div>
+
+      <!-- Solution Beta Card -->
+      <div class="mob-card" style="border-color: rgba(16, 185, 129, 0.5);">
+        <div style="font-size: 1rem; font-weight: 800; color: #34d399; margin-bottom: 0.5rem;">
+          🟢 SOLUTION BETA
+        </div>
+        <div id="mobBetaText" style="font-size: 0.9rem; line-height: 1.55; color: #e2e8f0; margin-bottom: 1rem;">
+          Loading Beta solution...
+        </div>
+        <button class="btn btn-primary btn-large" id="audienceVoteBetaBtn" style="width: 100%;">
+          🗳️ VOTE SOLUTION BETA
+        </button>
+      </div>
+
+      <!-- Live Reactions -->
+      <div style="text-align: center; margin-top: 1.25rem;">
+        <span style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-dim); font-weight: 700;">
+          Tap to send audience cheer:
+        </span>
+        <div class="mob-reaction-bar">
+          <button class="mob-reaction-btn" data-emoji="👏" title="Cheer">👏</button>
+          <button class="mob-reaction-btn" data-emoji="🌱" title="Sustainable">🌱</button>
+          <button class="mob-reaction-btn" data-emoji="💡" title="Genius">💡</button>
+          <button class="mob-reaction-btn" data-emoji="⚡" title="Impact">⚡</button>
+          <button class="mob-reaction-btn" data-emoji="🏆" title="Winner">🏆</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 4: REVEALED OUTCOME -->
+    <div id="revealedView" style="display: none;">
+      <div class="reveal-banner" style="padding: 1.5rem 1rem;">
+        <h2 id="mobWinnerTitle" style="font-size: 1.6rem; font-weight: 900; margin-bottom: 0.5rem;">
+          OUTCOME REVEALED
+        </h2>
+        <p id="mobWinnerBody" style="font-size: 0.88rem; color: #cbd5e1; line-height: 1.5;">
+          The audience verdict has concluded!
+        </p>
+
+        <div style="margin-top: 1.25rem; text-align: left; background: rgba(9, 13, 20, 0.7); padding: 0.85rem; border-radius: var(--radius-sm);">
+          <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.35rem;">Authorship Unmasked:</div>
+          <div style="font-size: 0.85rem; margin-bottom: 0.25rem;">
+            🔷 Solution Alpha: <strong id="mobUnmaskedAlpha" style="color: #38bdf8;">...</strong>
+          </div>
+          <div style="font-size: 0.85rem;">
+            🟢 Solution Beta: <strong id="mobUnmaskedBeta" style="color: #34d399;">...</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="js/audience-client.js"></script>
+</body>
+</html>
