@@ -452,7 +452,7 @@ class ArenaRequestHandler(BaseHTTPRequestHandler):
         query = parse_qs(parsed.query)
 
         # API Routes
-        if path == '/api/health':
+        if path == '/api/health' or path == '/health':
             self.send_json({
                 "status": "healthy",
                 "app": "AgriAI Challenge Arena",
